@@ -1,0 +1,626 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Roda de tereré</title>
+<meta name="claude:search" content="Página compartilhada para combinar o tereré com os amigos: propor e votar o dia, definir o local, ver quem vai e dividir o que cada um leva (guampa, bomba, garrafa térmica, gelo). Atualiza ao vivo para todo mundo que está com a página aberta. Parecida com uma enquete de encontro ou lista de confirmação de presença.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400..700&display=swap">
+<style>
+/* Layout: uma roda de pessoas em volta da data no topo, depois quatro blocos de trabalho em colunas que viram uma só no celular. */
+:root{
+  --bg:#EDF2EE; --surface:#F8FBF8; --ink:#12281F; --muted:#566B60; --line:#CBD8CF;
+  --accent:#1F6B47; --accent-ink:#F4FAF6; --ice:#DCEDF2;
+  --maybe:#8A5A00; --no:#8F3A3A;
+  --display:'Bricolage Grotesque','Avenir Next','Segoe UI',system-ui,sans-serif;
+  --body:'Figtree','Segoe UI',system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1A15; --surface:#14251E; --ink:#E4EFE8; --muted:#93A89C; --line:#264037;
+    --accent:#5FC08F; --accent-ink:#08140E; --ice:#123039; --maybe:#E0B35A; --no:#E08C8C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1A15; --surface:#14251E; --ink:#E4EFE8; --muted:#93A89C; --line:#264037;
+  --accent:#5FC08F; --accent-ink:#08140E; --ice:#123039; --maybe:#E0B35A; --no:#E08C8C;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink);
+  font:400 16px/1.5 var(--body);
+  padding-block:20px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:1040px;margin-inline:auto}
+h1,h2,p{margin:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.75rem}
+.brand{font:800 1.15rem var(--display);letter-spacing:-.01em}
+.live{display:flex;align-items:center;gap:.5rem;color:var(--muted);font-size:.9rem}
+.pulse{width:.6rem;height:.6rem;border-radius:50%;background:var(--muted)}
+.live.on .pulse{background:var(--accent);animation:ping 2.2s infinite}
+@keyframes ping{
+  0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}
+  100%{box-shadow:0 0 0 .6rem transparent}
+}
+@media (prefers-reduced-motion:reduce){.live.on .pulse{animation:none}}
+
+.notice{background:var(--surface);border:1px solid var(--maybe);color:var(--ink);border-radius:10px;padding:.7rem .9rem;margin-bottom:1.25rem;font-size:.95rem}
+
+.hero{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:2.25rem;align-items:center}
+.ring{position:relative;width:100%;container-type:inline-size}
+.ring svg{display:block;width:100%;height:auto}
+.ring-track{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 6}
+.ring-disc{fill:var(--ice)}
+.dot-vou{fill:var(--accent)}
+.dot-talvez{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+.dot-txt{font-family:var(--body);font-weight:700;text-anchor:middle}
+.t-vou{fill:var(--accent-ink)}
+.t-talvez{fill:var(--accent)}
+.ring-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:0;pointer-events:none}
+.ring-center .big{font:800 3.2rem/1 var(--display);font-size:26cqw;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ring-center .small{font-size:.8rem;font-size:5.4cqw;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600}
+.hero-text{display:grid;gap:.7rem;min-width:0}
+.eyebrow{font-size:.8rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.hero h1{font:800 clamp(2rem,6vw,3.4rem)/1.04 var(--display);letter-spacing:-.025em;text-wrap:balance}
+.where{font-size:1.15rem;overflow-wrap:anywhere}
+.count{color:var(--muted)}
+@media (max-width:640px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+  .ring{width:min(250px,100%)}
+}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:1rem;margin-top:2.25rem;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.25rem;min-width:0}
+.panel h2{font:700 1.35rem/1.2 var(--display);letter-spacing:-.01em}
+.panel .sub{color:var(--muted);margin-top:.25rem;font-size:.95rem}
+.list{margin-top:.9rem}
+.empty{color:var(--muted);padding:.75rem 0}
+
+.row{border-top:1px solid var(--line);padding:.85rem 0;min-width:0}
+.row:first-child{border-top:0}
+.day{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.6rem .9rem;align-items:center}
+.day.is-past{opacity:.6}
+.tile{display:grid;justify-items:center;min-width:3.6rem;padding:.35rem .5rem;border-radius:10px;background:var(--bg);border:1px solid var(--line);line-height:1.1}
+.tile .dn{font:800 1.55rem var(--display);font-variant-numeric:tabular-nums}
+.tile .wd,.tile .mo{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.is-confirmed .tile{background:var(--ice);border-color:var(--accent)}
+.meta{min-width:0;display:grid;gap:.1rem}
+.meta .line1{font-weight:600}
+.meta .line2{color:var(--muted);font-size:.92rem;overflow-wrap:anywhere}
+.actions{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:.5rem}
+
+.btn{
+  font:600 .92rem var(--body);min-height:40px;padding:.45rem .9rem;border-radius:10px;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;
+  text-decoration:none;display:inline-flex;align-items:center;justify-content:center;
+}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.on{background:var(--ice);border-color:var(--accent)}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--muted)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+input{
+  font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);
+  border-radius:10px;min-height:42px;padding:.5rem .7rem;min-width:0;max-width:100%;width:100%;
+}
+.form{display:flex;flex-wrap:wrap;gap:.6rem;align-items:end;margin-top:1rem}
+.field{display:grid;gap:.25rem;font-size:.85rem;color:var(--muted);flex:1 1 9rem;min-width:0}
+.field.wide{flex:1 1 14rem}
+.fields{display:grid;gap:.7rem;margin-top:1rem}
+
+.place-name{font:700 1.4rem/1.2 var(--display);margin-top:.9rem;overflow-wrap:anywhere}
+.place-addr{color:var(--muted);margin-top:.2rem;overflow-wrap:anywhere}
+.place-note{margin-top:.6rem;overflow-wrap:anywhere}
+.panel .actions{margin-top:.9rem}
+
+.tag{display:inline-flex;align-items:center;gap:.45rem;font-size:.9rem;color:var(--muted)}
+.tag::before{content:"";width:.65rem;height:.65rem;border-radius:50%;background:var(--c)}
+.tag.vou{--c:var(--accent)}
+.tag.talvez{--c:var(--maybe)}
+.tag.nao{--c:var(--no)}
+.person{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+.person .nm{font-weight:600;overflow-wrap:anywhere;min-width:0}
+.statuses{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.hint{color:var(--muted);font-size:.92rem;margin-top:.6rem}
+.sum{color:var(--muted);font-size:.92rem;margin-top:1rem}
+
+.item{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+.item .txt{min-width:0;display:grid}
+.item .nm{font-weight:600;overflow-wrap:anywhere}
+.item .who{font-size:.9rem;color:var(--muted)}
+.item .who.free{color:var(--maybe)}
+.item .btns{display:flex;gap:.4rem}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem}
+.chip{font:500 .88rem var(--body);padding:.3rem .7rem;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--ink);cursor:pointer;min-height:32px}
+.chip:hover:not(:disabled){border-color:var(--accent)}
+.chip:disabled{opacity:.5;cursor:not-allowed}
+.label{font-size:.85rem;color:var(--muted);margin-top:1rem}
+
+#toast-wrap{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;pointer-events:none;
+  padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#toast{background:var(--ink);color:var(--bg);padding:.65rem 1rem;border-radius:10px;font-size:.95rem;max-width:34rem;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="brand">Roda de tereré</span>
+    <div class="live" id="live"><span class="pulse"></span><span id="statusTxt">Conectando…</span></div>
+  </header>
+
+  <p class="notice" id="notice" role="status" hidden></p>
+
+  <section class="hero" aria-label="Resumo">
+    <div class="ring" id="ring"></div>
+    <div class="hero-text" id="heroText"></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="h-dia">
+      <h2 id="h-dia">Qual dia?</h2>
+      <p class="sub">Proponha datas e vote. Quando fechar, marque uma.</p>
+      <div class="list" id="days"></div>
+      <form class="form" id="dayForm">
+        <label class="field" for="dayDate">Data<input type="date" id="dayDate" data-w></label>
+        <label class="field" for="dayTime">Horário<input type="time" id="dayTime" value="16:00" data-w></label>
+        <button class="btn primary" type="submit" data-w>Propor dia</button>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="h-local">
+      <h2 id="h-local">Onde?</h2>
+      <div id="place"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-quem">
+      <h2 id="h-quem">Quem vai</h2>
+      <form class="form" id="nameForm">
+        <label class="field wide" for="myName">Seu nome<input type="text" id="myName" maxlength="40" autocomplete="nickname" placeholder="Como te chamam na roda" data-w></label>
+        <button class="btn primary" type="submit" id="nameBtn" data-w>Entrar na roda</button>
+      </form>
+      <p class="hint" id="joinHint">Digite seu nome para aparecer na lista e poder votar.</p>
+      <div class="statuses" id="myStatus"></div>
+      <div class="list" id="people"></div>
+      <p class="sum" id="peopleSum"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="h-itens">
+      <h2 id="h-itens">O que levar</h2>
+      <p class="sub">Marque o que você leva para não faltar nem sobrar.</p>
+      <div class="list" id="items"></div>
+      <p class="label" id="chipsLabel">Sugestões</p>
+      <div class="chips" id="chips"></div>
+      <form class="form" id="itemForm">
+        <label class="field wide" for="itemName">Outro item<input type="text" id="itemName" maxlength="40" placeholder="Ex.: saquinho de lixo" data-w></label>
+        <button class="btn primary" type="submit" data-w>Adicionar</button>
+      </form>
+    </section>
+  </div>
+</div>
+
+<div id="toast-wrap"><div id="toast" role="status"></div></div>
+
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+
+  function h(tag, props) {
+    var el = document.createElement(tag);
+    var p = props || {};
+    Object.keys(p).forEach(function (k) {
+      var v = p[k];
+      if (v === false || v == null) return;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k === 'disabled') el.disabled = true;
+      else if (k.indexOf('on') === 0) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var kids = [].concat(arguments[i]);
+      for (var j = 0; j < kids.length; j++) {
+        var kid = kids[j];
+        if (kid == null || kid === false) continue;
+        el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+      }
+    }
+    return el;
+  }
+  function sv(tag, attrs) {
+    var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.keys(attrs || {}).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+    return el;
+  }
+
+  var MONTHS = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  var MONTHS_LONG = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  var WD = ['dom','seg','ter','qua','qui','sex','sáb'];
+  var WD_LONG = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  var STAT = [['vou','Vou'],['talvez','Talvez'],['nao','Não vou']];
+  var SUGGEST = ['Guampa','Bomba','Garrafa térmica','Erva-mate','Gelo','Água gelada','Limão','Cooler','Cadeiras','Caixa de som'];
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+
+  function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseDay(s) { var a = s.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); }
+  function fmtTime(t) { if (!t) return ''; var a = t.split(':'); return a[1] === '00' ? Number(a[0]) + 'h' : Number(a[0]) + 'h' + a[1]; }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function initials(name) {
+    var parts = name.trim().split(/\s+/).filter(Boolean);
+    var a = Array.from(parts[0] || '?')[0] || '?';
+    var b = parts[1] ? Array.from(parts[1])[0] : '';
+    return (a + b).toUpperCase();
+  }
+
+  var str = function (v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; };
+  function cleanPerson(id, x) {
+    return { id: id, name: str(x.name, 40).trim(),
+      status: ['vou','talvez','nao'].indexOf(x.status) >= 0 ? x.status : 'vou',
+      days: Array.isArray(x.days) ? x.days.filter(function (v) { return typeof v === 'string'; }) : [] };
+  }
+  function cleanDay(id, x) {
+    if (typeof x.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x.date)) return null;
+    return { id: id, date: x.date, time: typeof x.time === 'string' && /^\d{2}:\d{2}$/.test(x.time) ? x.time : '' };
+  }
+  function cleanItem(id, x) {
+    var name = str(x.name, 40).trim();
+    if (!name) return null;
+    return { id: id, name: name, by: typeof x.by === 'string' ? x.by : null };
+  }
+  function cleanEvent(x) {
+    return { place: str(x.place, 80), address: str(x.address, 120), note: str(x.note, 200),
+      confirmedDayId: typeof x.confirmedDayId === 'string' ? x.confirmedDayId : null };
+  }
+
+  var S = { db: null, uid: null, canWrite: true, live: false, slow: false, failed: false, nodb: false,
+            event: null, days: [], people: [], items: [], timer: null };
+  var editingPlace = false;
+
+  var me = function () { return S.people.filter(function (p) { return p.id === S.uid; })[0] || null; };
+  var joined = function () { var m = me(); return !!(m && m.name); };
+  var personName = function (id) { var p = S.people.filter(function (x) { return x.id === id; })[0]; return p && p.name ? p.name : ''; };
+
+  // toast
+  var tt;
+  function toast(msg) {
+    var t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('show'); }, 3600);
+  }
+  function needName() { toast('Entre na roda primeiro, com seu nome.'); var i = $('#myName'); if (i) i.focus(); }
+
+  // writes, one at a time
+  var chain = Promise.resolve();
+  function onWriteErr(e) {
+    var c = e && e.code;
+    if (c === 'invalid_argument' || c === 'revoked' || c === 'not_granted') {
+      S.canWrite = false; applyWrite();
+      toast('Você só consegue ver. Peça acesso de Contribuidor para quem criou a página.');
+    } else if (c === 'quota_exceeded') toast('Acabou o espaço de dados da página.');
+    else toast('Não deu para salvar. Tenta de novo.');
+  }
+  function write(fn) { chain = chain.then(fn).catch(onWriteErr); return chain; }
+
+  function mutateMe(fn) {
+    write(function () {
+      var cur = me() || { name: '', status: 'vou', days: [] };
+      var next = fn({ name: cur.name, status: cur.status, days: cur.days.slice() });
+      return S.db.doc('people/' + S.uid).set({ name: next.name, status: next.status, days: next.days });
+    });
+  }
+  function saveEvent(patch) {
+    write(function () {
+      var ref = S.db.doc('event/main');
+      return S.event ? ref.update(patch) : ref.set(patch);
+    });
+  }
+
+  var wbtn = function (label, fn, cls) {
+    return h('button', { type: 'button', class: cls || 'btn', onclick: fn, disabled: !S.canWrite }, label);
+  };
+
+  // ---- render
+  function renderStatus() {
+    var live = $('#live'), t = $('#statusTxt');
+    live.classList.toggle('on', S.live && !S.failed);
+    t.textContent = S.nodb ? 'Sem dados compartilhados'
+      : S.failed ? 'Sem acesso aos dados'
+      : S.live ? 'Ao vivo'
+      : S.slow ? 'Os dados estão demorando'
+      : 'Conectando…';
+  }
+
+  function dayVotes(id) { return S.people.filter(function (p) { return p.name && p.status !== 'nao' && p.days.indexOf(id) >= 0; }); }
+
+  function ringSvg() {
+    var ppl = S.people.filter(function (p) { return p.name && p.status !== 'nao'; })
+      .sort(function (a, b) { return a.name.localeCompare(b.name, 'pt-BR'); });
+    var n = ppl.length, R = 118, r = n <= 7 ? 22 : n <= 12 ? 17 : n <= 20 ? 13 : 10;
+    var svg = sv('svg', { viewBox: '0 0 320 320', 'aria-hidden': 'true' });
+    svg.append(sv('circle', { cx: 160, cy: 160, r: R, class: 'ring-track' }));
+    svg.append(sv('circle', { cx: 160, cy: 160, r: R - r - 8, class: 'ring-disc' }));
+    ppl.forEach(function (p, i) {
+      var a = -Math.PI / 2 + i * 2 * Math.PI / n;
+      var cx = 160 + R * Math.cos(a), cy = 160 + R * Math.sin(a);
+      svg.append(sv('circle', { cx: cx.toFixed(1), cy: cy.toFixed(1), r: r, class: p.status === 'vou' ? 'dot-vou' : 'dot-talvez' }));
+      if (r >= 13) {
+        var t = sv('text', { x: cx.toFixed(1), y: cy.toFixed(1), dy: '.35em', 'font-size': (r * 0.82).toFixed(1),
+          class: 'dot-txt ' + (p.status === 'vou' ? 't-vou' : 't-talvez') });
+        t.textContent = initials(p.name);
+        svg.append(t);
+      }
+    });
+    return svg;
+  }
+
+  function counts() {
+    var c = { vou: 0, talvez: 0, nao: 0 };
+    S.people.forEach(function (p) { if (p.name) c[p.status]++; });
+    return c;
+  }
+
+  function renderHero() {
+    var e = S.event || {};
+    var conf = S.days.filter(function (d) { return d.id === e.confirmedDayId; })[0];
+    var ring = $('#ring'); ring.replaceChildren(ringSvg());
+    var center = h('div', { class: 'ring-center' });
+    if (conf) {
+      var dt = parseDay(conf.date);
+      center.append(h('span', { class: 'big', text: String(dt.getDate()) }), h('span', { class: 'small', text: MONTHS[dt.getMonth()] }));
+    } else {
+      center.append(h('span', { class: 'big', text: '?' }), h('span', { class: 'small', text: 'a definir' }));
+    }
+    ring.append(center);
+
+    var t = $('#heroText'); t.replaceChildren();
+    var place = e.place || e.address || '';
+    var c = counts();
+    var head, where;
+    if (conf) {
+      var d2 = parseDay(conf.date);
+      head = cap(WD_LONG[d2.getDay()]) + ', ' + d2.getDate() + ' de ' + MONTHS_LONG[d2.getMonth()];
+      where = (conf.time ? 'às ' + fmtTime(conf.time) + ' ' : '') + (place ? 'em ' + place : 'local a definir');
+    } else {
+      head = 'Qual dia vai ser?';
+      var today = todayStr(), best = null, bv = 0;
+      S.days.forEach(function (d) {
+        if (d.date < today) return;
+        var v = dayVotes(d.id).length;
+        if (v > bv) { best = d; bv = v; }
+      });
+      if (best) {
+        var d3 = parseDay(best.date);
+        where = 'Na frente: ' + WD[d3.getDay()] + ', ' + d3.getDate() + ' ' + MONTHS[d3.getMonth()] + ', com ' + bv + (bv === 1 ? ' voto.' : ' votos.');
+      } else where = 'Proponha datas e vote logo abaixo.';
+      where += place ? ' Local: ' + place + '.' : ' Local a definir.';
+    }
+    t.append(
+      h('span', { class: 'eyebrow', text: conf ? 'Dia marcado' : 'Falta marcar o dia' }),
+      h('h1', { text: head }),
+      h('p', { class: 'where', text: where }),
+      h('p', { class: 'count', text: c.vou + (c.vou === 1 ? ' vai' : ' vão') + ' · ' + c.talvez + ' talvez · ' + c.nao + (c.nao === 1 ? ' não vai' : ' não vão') })
+    );
+  }
+
+  function renderDays() {
+    var box = $('#days'); box.replaceChildren();
+    var today = todayStr();
+    var list = S.days.slice().sort(function (a, b) {
+      var pa = a.date < today, pb = b.date < today;
+      if (pa !== pb) return pa ? 1 : -1;
+      var va = dayVotes(a.id).length, vb = dayVotes(b.id).length;
+      if (va !== vb) return vb - va;
+      return (a.date + a.time).localeCompare(b.date + b.time);
+    });
+    if (!list.length) { box.append(h('p', { class: 'empty', text: 'Nenhum dia proposto ainda. Proponha o primeiro logo abaixo.' })); return; }
+    var confId = S.event && S.event.confirmedDayId;
+    var mine = (me() && me().days) || [];
+    list.forEach(function (d) {
+      var voters = dayVotes(d.id), n = voters.length, dt = parseDay(d.date);
+      var has = mine.indexOf(d.id) >= 0, conf = d.id === confId, past = d.date < today;
+      var l1 = (fmtTime(d.time) || 'Horário livre') + (conf ? ' · marcado' : '') + (past ? ' · já passou' : '');
+      var l2 = n + (n === 1 ? ' voto' : ' votos') + (n ? ': ' + voters.map(function (p) { return p.name; }).join(', ') : '');
+      box.append(h('div', { class: 'row day' + (conf ? ' is-confirmed' : '') + (past ? ' is-past' : '') },
+        h('div', { class: 'tile' },
+          h('span', { class: 'wd', text: WD[dt.getDay()] }),
+          h('span', { class: 'dn', text: String(dt.getDate()) }),
+          h('span', { class: 'mo', text: MONTHS[dt.getMonth()] })),
+        h('div', { class: 'meta' }, h('span', { class: 'line1', text: l1 }), h('span', { class: 'line2', text: l2 })),
+        h('div', { class: 'actions' },
+          h('button', { type: 'button', class: 'btn' + (has ? ' on' : ''), 'aria-pressed': has ? 'true' : 'false', disabled: !S.canWrite,
+            onclick: function () { toggleVote(d.id); } }, has ? 'Voto dado' : 'Votar'),
+          wbtn(conf ? 'Desfazer' : 'Marcar esse dia', function () { saveEvent({ confirmedDayId: conf ? null : d.id }); }),
+          wbtn('Remover', function () { removeDay(d.id); }, 'btn quiet'))));
+    });
+  }
+
+  function toggleVote(id) {
+    if (!joined()) return needName();
+    mutateMe(function (c) {
+      c.days = c.days.indexOf(id) >= 0 ? c.days.filter(function (x) { return x !== id; }) : c.days.concat(id);
+      return c;
+    });
+  }
+  function removeDay(id) {
+    write(function () { return S.db.doc('days/' + id).delete(); });
+    if (S.event && S.event.confirmedDayId === id) saveEvent({ confirmedDayId: null });
+  }
+
+  function renderPlace() {
+    if (editingPlace) return;
+    var box = $('#place'); box.replaceChildren();
+    var e = S.event || {};
+    if (!e.place && !e.address && !e.note) {
+      box.append(h('p', { class: 'empty', text: 'Ninguém definiu o local ainda.' }),
+        h('div', { class: 'actions' }, wbtn('Definir local', startEditPlace, 'btn primary')));
+      return;
+    }
+    var q = e.address || e.place;
+    box.append(
+      h('p', { class: 'place-name', text: e.place || e.address }),
+      e.place && e.address ? h('p', { class: 'place-addr', text: e.address }) : null,
+      e.note ? h('p', { class: 'place-note', text: e.note }) : null,
+      h('div', { class: 'actions' },
+        q ? h('a', { class: 'btn', href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q), target: '_blank', rel: 'noopener' }, 'Abrir no mapa') : null,
+        wbtn('Editar', startEditPlace)));
+  }
+  function startEditPlace() {
+    editingPlace = true;
+    var e = S.event || {};
+    var box = $('#place'); box.replaceChildren();
+    var fPlace = h('input', { type: 'text', id: 'fPlace', maxlength: '80', value: e.place || '', placeholder: 'Ex.: praça, casa de alguém' });
+    var fAddr = h('input', { type: 'text', id: 'fAddr', maxlength: '120', value: e.address || '', placeholder: 'Rua, número ou ponto de referência' });
+    var fNote = h('input', { type: 'text', id: 'fNote', maxlength: '200', value: e.note || '', placeholder: 'Ex.: levar casaco, tem sombra' });
+    var form = h('form', { class: 'fields' },
+      h('label', { class: 'field', for: 'fPlace' }, 'Nome do lugar', fPlace),
+      h('label', { class: 'field', for: 'fAddr' }, 'Endereço ou ponto de referência', fAddr),
+      h('label', { class: 'field', for: 'fNote' }, 'Recado', fNote),
+      h('div', { class: 'actions', style: 'margin-top:0' },
+        h('button', { type: 'submit', class: 'btn primary' }, 'Salvar local'),
+        h('button', { type: 'button', class: 'btn', onclick: function () { editingPlace = false; renderPlace(); } }, 'Cancelar')));
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      saveEvent({ place: fPlace.value.trim().slice(0, 80), address: fAddr.value.trim().slice(0, 120), note: fNote.value.trim().slice(0, 200) });
+      editingPlace = false; renderPlace();
+    });
+    box.append(form);
+    fPlace.focus();
+  }
+
+  function renderPeople() {
+    var m = me(), input = $('#myName');
+    if (m && m.name && document.activeElement !== input) input.value = m.name;
+    $('#nameBtn').textContent = joined() ? 'Salvar nome' : 'Entrar na roda';
+    $('#joinHint').hidden = joined();
+    var st = $('#myStatus'); st.replaceChildren();
+    if (joined()) {
+      STAT.forEach(function (s) {
+        st.append(h('button', { type: 'button', class: 'btn' + (m.status === s[0] ? ' on' : ''), 'aria-pressed': m.status === s[0] ? 'true' : 'false', disabled: !S.canWrite,
+          onclick: function () { mutateMe(function (c) { c.status = s[0]; return c; }); } }, s[1]));
+      });
+    }
+    var order = { vou: 0, talvez: 1, nao: 2 };
+    var others = S.people.filter(function (p) { return p.name && p.id !== S.uid; })
+      .sort(function (a, b) { return order[a.status] - order[b.status] || a.name.localeCompare(b.name, 'pt-BR'); });
+    var box = $('#people'); box.replaceChildren();
+    if (!others.length) box.append(h('p', { class: 'empty', text: joined() ? 'Mais ninguém entrou ainda. Mande o link para a turma.' : 'Ninguém entrou ainda.' }));
+    var lab = { vou: 'Vai', talvez: 'Talvez', nao: 'Não vai' };
+    others.forEach(function (p) {
+      box.append(h('div', { class: 'row person' }, h('span', { class: 'nm', text: p.name }), h('span', { class: 'tag ' + p.status, text: lab[p.status] })));
+    });
+    var c = counts();
+    $('#peopleSum').textContent = c.vou + (c.vou === 1 ? ' vai' : ' vão') + ' · ' + c.talvez + ' talvez · ' + c.nao + (c.nao === 1 ? ' não vai' : ' não vão');
+  }
+
+  function renderItems() {
+    var box = $('#items'); box.replaceChildren();
+    var list = S.items.slice().sort(function (a, b) {
+      var fa = a.by ? 1 : 0, fb = b.by ? 1 : 0;
+      return fa - fb || a.name.localeCompare(b.name, 'pt-BR');
+    });
+    if (!list.length) box.append(h('p', { class: 'empty', text: 'A lista está vazia. Toque numa sugestão ou adicione o seu.' }));
+    list.forEach(function (it) {
+      var mineIt = it.by && it.by === S.uid;
+      var who = it.by ? 'Quem leva: ' + (mineIt ? 'você' : (personName(it.by) || 'alguém')) : 'Falta alguém levar';
+      var btns = h('div', { class: 'btns' });
+      if (!it.by) btns.append(wbtn('Eu levo', function () { claim(it.id, true); }, 'btn primary'));
+      else if (mineIt) btns.append(wbtn('Soltar', function () { claim(it.id, false); }));
+      btns.append(wbtn('Remover', function () { write(function () { return S.db.doc('items/' + it.id).delete(); }); }, 'btn quiet'));
+      box.append(h('div', { class: 'row item' },
+        h('div', { class: 'txt' }, h('span', { class: 'nm', text: it.name }), h('span', { class: 'who' + (it.by ? '' : ' free'), text: who })),
+        btns));
+    });
+    var have = S.items.map(function (i) { return i.name.toLowerCase(); });
+    var chips = $('#chips'); chips.replaceChildren();
+    var sugg = SUGGEST.filter(function (s) { return have.indexOf(s.toLowerCase()) < 0; });
+    sugg.forEach(function (s) {
+      chips.append(h('button', { type: 'button', class: 'chip', disabled: !S.canWrite, onclick: function () { addItem(s); } }, '+ ' + s));
+    });
+    $('#chipsLabel').hidden = !sugg.length;
+  }
+  function claim(id, take) {
+    if (take && !joined()) return needName();
+    write(function () { return S.db.doc('items/' + id).update({ by: take ? S.uid : null }); });
+  }
+  function addItem(name) {
+    name = name.trim().slice(0, 40);
+    if (!name) return;
+    if (S.items.some(function (i) { return i.name.toLowerCase() === name.toLowerCase(); })) return toast('Esse item já está na lista.');
+    write(function () { return S.db.collection('items').add({ name: name, by: null }); });
+  }
+
+  function renderAll() { renderStatus(); renderHero(); renderDays(); renderPlace(); renderPeople(); renderItems(); }
+  var pend = false;
+  function schedule() { if (pend) return; pend = true; setTimeout(function () { pend = false; renderAll(); }, 30); }
+
+  function notice(msg) { var n = $('#notice'); n.hidden = !msg; n.textContent = msg || ''; }
+  function applyWrite() {
+    document.querySelectorAll('[data-w]').forEach(function (el) { el.disabled = !S.canWrite; });
+    if (S.nodb) notice('Os dados compartilhados não estão disponíveis nesta visualização, então a página só mostra o layout.');
+    else notice(S.canWrite ? '' : 'Você está só olhando. Para votar e marcar presença, peça acesso de Contribuidor para quem criou a página.');
+    renderAll();
+  }
+
+  // ---- static forms
+  $('#dayDate').min = todayStr();
+  $('#dayForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var date = $('#dayDate').value, time = $('#dayTime').value || '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return toast('Escolha uma data.');
+    if (date < todayStr()) return toast('Essa data já passou.');
+    if (S.days.some(function (d) { return d.date === date && d.time === time; })) return toast('Esse dia e horário já estão na lista.');
+    write(function () { return S.db.collection('days').add({ date: date, time: time, by: S.uid || null }); });
+    $('#dayDate').value = '';
+  });
+  $('#nameForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('#myName').value.trim().slice(0, 40);
+    if (!name) return toast('Escreva seu nome primeiro.');
+    if (!S.uid) return toast('Não consegui te identificar. Entre na sua conta para participar.');
+    mutateMe(function (c) { c.name = name; return c; });
+    $('#myName').blur();
+  });
+  $('#itemForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    addItem($('#itemName').value);
+    $('#itemName').value = '';
+  });
+
+  // ---- data
+  function start() {
+    var db = S.db;
+    var onErr = function () { S.failed = true; schedule(); };
+    var mark = function (s) { if (!s.metadata.fromCache && !S.live) { S.live = true; clearTimeout(S.timer); } };
+    S.timer = setTimeout(function () { if (!S.live) { S.slow = true; schedule(); } }, 10000);
+    db.doc('event/main').onSnapshot(function (s) { S.event = s.exists ? cleanEvent(s.data()) : null; mark(s); schedule(); }, onErr);
+    db.collection('days').onSnapshot(function (s) { S.days = s.docs.map(function (d) { return cleanDay(d.id, d.data()); }).filter(Boolean); mark(s); schedule(); }, onErr);
+    db.collection('people').onSnapshot(function (s) { S.people = s.docs.map(function (d) { return cleanPerson(d.id, d.data()); }); mark(s); schedule(); }, onErr);
+    db.collection('items').onSnapshot(function (s) { S.items = s.docs.map(function (d) { return cleanItem(d.id, d.data()); }).filter(Boolean); mark(s); schedule(); }, onErr);
+  }
+
+  renderAll();
+  (async function () {
+    var c = window.claude;
+    var db = null, user = null;
+    try { db = c && c.use ? await c.use('db') : null; } catch (e) {}
+    try { user = c && c.use ? await c.use('user') : null; } catch (e) {}
+    if (!db) { S.nodb = true; S.canWrite = false; applyWrite(); return; }
+    S.db = db;
+    try {
+      if (user) {
+        S.uid = await user.id();
+        var can = await user.can('data.write');
+        if (can === false) S.canWrite = false;
+      }
+    } catch (e) {}
+    applyWrite();
+    start();
+  })();
+})();
+</script>
+
+</body></html>
