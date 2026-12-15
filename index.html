@@ -115,10 +115,11 @@ h1,h2,p{margin:0}
 .btn.quiet{border-color:transparent;background:transparent;color:var(--muted)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 
-input{
+input,select{
   font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);
   border-radius:10px;min-height:42px;padding:.5rem .7rem;min-width:0;max-width:100%;width:100%;
 }
+.timepick{display:flex;align-items:center;gap:.4rem;color:var(--ink);font-weight:600}
 .form{display:flex;flex-wrap:wrap;gap:.6rem;align-items:end;margin-top:1rem}
 .field{display:grid;gap:.25rem;font-size:.85rem;color:var(--muted);flex:1 1 9rem;min-width:0}
 .field.wide{flex:1 1 14rem}
@@ -162,7 +163,7 @@ input{
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,.btn,.chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media (pointer:coarse){
-  .btn,.chip,input{min-height:44px}
+  .btn,.chip,input,select{min-height:44px}
 }
 @media (max-width:520px){
   body{padding-block:14px 48px}
@@ -217,7 +218,14 @@ button,.btn,.chip{touch-action:manipulation;-webkit-tap-highlight-color:transpar
       <div class="list" id="days"></div>
       <form class="form" id="dayForm">
         <label class="field" for="dayDate">Data<input type="date" id="dayDate" data-w></label>
-        <label class="field" for="dayTime">Horário<input type="time" id="dayTime" value="16:00" data-w></label>
+        <div class="field" role="group" aria-labelledby="timeLbl">
+          <span id="timeLbl">Horário (24h)</span>
+          <div class="timepick">
+            <select id="dayHour" aria-label="Hora" data-w></select>
+            <span aria-hidden="true">:</span>
+            <select id="dayMin" aria-label="Minutos" data-w></select>
+          </div>
+        </div>
         <button class="btn primary" type="submit" data-w>Propor dia</button>
       </form>
     </section>
@@ -762,9 +770,18 @@ button,.btn,.chip{touch-action:manipulation;-webkit-tap-highlight-color:transpar
 
   // ---- static forms
   $('#dayDate').min = todayStr();
+  // horário em 24h, igual em qualquer navegador (o campo nativo segue o idioma do navegador e mostra AM/PM)
+  (function () {
+    var hs = $('#dayHour'), ms = $('#dayMin');
+    hs.append(h('option', { value: '' }, '--'));
+    for (var i = 0; i < 24; i++) hs.append(h('option', { value: pad(i) }, pad(i)));
+    for (var j = 0; j < 60; j += 5) ms.append(h('option', { value: pad(j) }, pad(j)));
+    hs.value = '16'; ms.value = '00';
+    hs.addEventListener('change', function () { ms.disabled = !hs.value || !S.canWrite; });
+  })();
   $('#dayForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    var date = $('#dayDate').value, time = $('#dayTime').value || '';
+    var date = $('#dayDate').value, time = $('#dayHour').value ? $('#dayHour').value + ':' + $('#dayMin').value : '';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return toast('Escolha uma data.');
     if (date < todayStr()) return toast('Essa data já passou.');
     if (S.days.some(function (d) { return d.date === date && d.time === time; })) return toast('Esse dia e horário já estão na lista.');
