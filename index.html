@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Roda de tereré</title>
 <meta name="description" content="Página da turma para combinar o tereré: votar o dia, definir o local, ver quem vai e dividir o que cada um leva.">
-<meta name="theme-color" content="#EDF2EE">
+<meta name="theme-color" content="#EDF2EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1A15" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400..700&display=swap">
@@ -156,6 +157,42 @@ input{
 #toast{background:var(--ink);color:var(--bg);padding:.65rem 1rem;border-radius:10px;font-size:.95rem;max-width:34rem;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s}
 #toast.show{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
+
+/* Celular */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,.btn,.chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (pointer:coarse){
+  .btn,.chip,input{min-height:44px}
+}
+@media (max-width:520px){
+  body{padding-block:14px 48px}
+  .top{margin-bottom:1rem}
+  .notice{font-size:.9rem}
+
+  /* topo mais compacto e centralizado */
+  .hero{gap:.9rem;justify-items:center}
+  .ring{width:min(190px,58%)}
+  .hero-text{text-align:center;justify-items:center;gap:.5rem}
+  .hero h1{font-size:clamp(1.8rem,9vw,2.3rem)}
+  .where{font-size:1.02rem}
+  .grid{margin-top:1.5rem;gap:.85rem}
+  .panel{padding:1rem}
+  .panel h2{font-size:1.25rem}
+
+  /* botões em colunas iguais, sem quebrar de linha sozinhos */
+  .day .actions{display:grid;grid-template-columns:1fr 1fr auto}
+  .statuses{display:grid;grid-template-columns:repeat(3,1fr)}
+  #place .actions{display:grid;grid-template-columns:1fr 1fr}
+  #place .actions .btn:only-child{grid-column:1 / -1}
+  #place .fields .actions{grid-template-columns:1fr 1fr}
+  .item{display:grid;gap:.6rem}
+  .item .btns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+
+  /* formulários: campos lado a lado, botão em linha própria e largo */
+  .form .btn{flex:1 1 100%}
+  .chip{min-height:40px;padding:.4rem .85rem}
+  .tile{min-width:3.4rem}
+}
 </style>
 </head>
 <body>
