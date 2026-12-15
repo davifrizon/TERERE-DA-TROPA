@@ -1,9 +1,19 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Roda de tereré</title>
-<meta name="claude:search" content="Página compartilhada para combinar o tereré com os amigos: propor e votar o dia, definir o local, ver quem vai e dividir o que cada um leva (guampa, bomba, garrafa térmica, gelo). Atualiza ao vivo para todo mundo que está com a página aberta. Parecida com uma enquete de encontro ou lista de confirmação de presença.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Página da turma para combinar o tereré: votar o dia, definir o local, ver quem vai e dividir o que cada um leva.">
+<meta name="theme-color" content="#EDF2EE">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400..700&display=swap">
 <style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
 /* Layout: uma roda de pessoas em volta da data no topo, depois quatro blocos de trabalho em colunas que viram uma só no celular. */
 :root{
   --bg:#EDF2EE; --surface:#F8FBF8; --ink:#12281F; --muted:#566B60; --line:#CBD8CF;
@@ -147,6 +157,8 @@ input{
 #toast.show{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <header class="top">
@@ -261,7 +273,8 @@ input{
   function cleanPerson(id, x) {
     return { id: id, name: str(x.name, 40).trim(),
       status: ['vou','talvez','nao'].indexOf(x.status) >= 0 ? x.status : 'vou',
-      days: Array.isArray(x.days) ? x.days.filter(function (v) { return typeof v === 'string'; }) : [] };
+      days: (Array.isArray(x.days) ? x.days : (x.days && typeof x.days === 'object' ? Object.keys(x.days).map(function (k) { return x.days[k]; }) : []))
+        .filter(function (v) { return typeof v === 'string'; }) };
   }
   function cleanDay(id, x) {
     if (typeof x.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x.date)) return null;
@@ -277,7 +290,157 @@ input{
       confirmedDayId: typeof x.confirmedDayId === 'string' ? x.confirmedDayId : null };
   }
 
-  var S = { db: null, uid: null, canWrite: true, live: false, slow: false, failed: false, nodb: false,
+  // ---- armazenamento
+  // Cole aqui a URL do seu Realtime Database do Firebase (passo a passo no SETUP.md).
+  // Exemplo: 'https://tropa-terere-default-rtdb.firebaseio.com'
+  // Vazia, a página funciona no "modo local": cada aparelho vê só o que ele mesmo marcou.
+  var FIREBASE_URL = 'https://tropa-terere-default-rtdb.firebaseio.com';
+
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function getUid() {
+    try {
+      var u = localStorage.getItem('terere_uid');
+      if (!u) { u = 'u' + newId() + Math.random().toString(36).slice(2, 6); localStorage.setItem('terere_uid', u); }
+      return u;
+    } catch (e) { return 'u' + newId(); }
+  }
+
+  function createStore(baseUrl) {
+    var url = String(baseUrl || '').trim().replace(/\/+$/, '');
+    var remote = !!url;
+    var LS = 'terere_local_tree';
+    var tree = {}, loaded = false, failed = false, subs = [];
+
+    function parts(p) { return String(p || '').split('/').filter(Boolean); }
+    function isObj(v) { return v !== null && typeof v === 'object'; }
+    function getAt(p) {
+      var v = tree, k = parts(p);
+      for (var i = 0; i < k.length; i++) { if (!isObj(v)) return undefined; v = v[k[i]]; }
+      return v;
+    }
+    function strip(v) {
+      if (Array.isArray(v)) return v.map(strip);
+      if (!isObj(v)) return v;
+      var o = {};
+      Object.keys(v).forEach(function (k) { if (v[k] != null) o[k] = strip(v[k]); });
+      return o;
+    }
+    function setAt(p, val) {
+      var k = parts(p);
+      if (!k.length) { tree = isObj(val) ? val : {}; return; }
+      var node = tree;
+      for (var i = 0; i < k.length - 1; i++) {
+        if (!isObj(node[k[i]])) node[k[i]] = {};
+        node = node[k[i]];
+      }
+      if (val == null) delete node[k[k.length - 1]]; else node[k[k.length - 1]] = val;
+    }
+    function patchAt(p, obj) { Object.keys(obj || {}).forEach(function (key) { setAt(p + '/' + key, obj[key]); }); }
+
+    function docSnap(p) {
+      var v = getAt(p), ex = isObj(v) && !Array.isArray(v);
+      return { id: parts(p).pop(), exists: ex, data: function () { return ex ? v : undefined; },
+               metadata: { fromCache: !loaded, hasPendingWrites: false } };
+    }
+    function colSnap(p) {
+      var c = getAt(p);
+      c = isObj(c) ? c : {};
+      var docs = Object.keys(c).sort().filter(function (k) { return isObj(c[k]); }).map(function (k) { return docSnap(p + '/' + k); });
+      return { docs: docs, size: docs.length, empty: !docs.length, metadata: { fromCache: !loaded, hasPendingWrites: false } };
+    }
+    function snapFor(s) { return s.kind === 'doc' ? docSnap(s.path) : colSnap(s.path); }
+    function notify() {
+      if (!loaded) return;
+      subs.slice().forEach(function (s) { try { s.next(snapFor(s)); } catch (e) { console.error(e); } });
+    }
+    function fail() {
+      subs.slice().forEach(function (s) { if (s.error) { try { s.error({ code: 'unavailable' }); } catch (e) {} } });
+    }
+    function sub(kind, path, next, error) {
+      var s = { kind: kind, path: path, next: next, error: error };
+      subs.push(s);
+      setTimeout(function () {
+        if (subs.indexOf(s) < 0) return;
+        if (loaded) next(snapFor(s)); else if (failed && error) error({ code: 'unavailable' });
+      }, 0);
+      return function () { var i = subs.indexOf(s); if (i >= 0) subs.splice(i, 1); };
+    }
+
+    function saveLocal() { try { localStorage.setItem(LS, JSON.stringify(tree)); } catch (e) {} }
+    function req(method, path, body) {
+      return fetch(url + '/' + path + '.json', {
+        method: method,
+        headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body)
+      }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+    }
+    function reload() {
+      return req('GET', '').then(function (d) { tree = isObj(d) ? d : {}; failed = false; loaded = true; notify(); });
+    }
+    function write(method, path, value) {
+      if (method === 'PUT') setAt(path, strip(value));
+      else if (method === 'PATCH') patchAt(path, strip(value));
+      else setAt(path, null);
+      notify();
+      if (!remote) { saveLocal(); return Promise.resolve(); }
+      return req(method, path, value === undefined ? undefined : value).then(function () {}, function (e) {
+        reload().catch(function () {});
+        throw e;
+      });
+    }
+
+    function docRef(p) {
+      return {
+        id: parts(p).pop(), path: p,
+        set: function (d) { return write('PUT', p, d); },
+        update: function (d) { return write('PATCH', p, d); },
+        delete: function () { return write('DELETE', p); },
+        onSnapshot: function (n, e) { return sub('doc', p, n, e); }
+      };
+    }
+    function colRef(p) {
+      return {
+        path: p,
+        doc: function (id) { return docRef(p + '/' + (id || newId())); },
+        add: function (d) { var r = docRef(p + '/' + newId()); return r.set(d).then(function () { return r; }); },
+        onSnapshot: function (n, e) { return sub('col', p, n, e); }
+      };
+    }
+
+    function stream() {
+      var polling = false;
+      function poll() { if (polling) return; polling = true; setInterval(function () { reload().catch(function () {}); }, 5000); }
+      if (typeof EventSource === 'undefined') return poll();
+      var es = new EventSource(url + '/.json');
+      es.addEventListener('put', function (ev) {
+        try { var m = JSON.parse(ev.data); setAt(m.path, m.data); loaded = true; failed = false; notify(); } catch (e) {}
+      });
+      es.addEventListener('patch', function (ev) {
+        try { var m = JSON.parse(ev.data); patchAt(m.path, m.data); notify(); } catch (e) {}
+      });
+      es.onerror = function () { if (es.readyState === 2) poll(); };
+    }
+    function boot() {
+      reload().then(stream, function () {
+        failed = true; fail();
+        var t = setInterval(function () { reload().then(function () { clearInterval(t); stream(); }, function () {}); }, 8000);
+      });
+    }
+
+    if (remote) boot();
+    else {
+      try { var raw = localStorage.getItem(LS); if (raw) tree = JSON.parse(raw) || {}; } catch (e) { tree = {}; }
+      loaded = true;
+      window.addEventListener('storage', function (ev) {
+        if (ev.key !== LS) return;
+        try { tree = JSON.parse(ev.newValue || '{}') || {}; } catch (e) { tree = {}; }
+        notify();
+      });
+    }
+    return { doc: docRef, collection: colRef, remote: remote };
+  }
+
+  var S = { db: null, uid: null, canWrite: true, live: false, slow: false, failed: false, local: false,
             event: null, days: [], people: [], items: [], timer: null };
   var editingPlace = false;
 
@@ -296,12 +459,8 @@ input{
   // writes, one at a time
   var chain = Promise.resolve();
   function onWriteErr(e) {
-    var c = e && e.code;
-    if (c === 'invalid_argument' || c === 'revoked' || c === 'not_granted') {
-      S.canWrite = false; applyWrite();
-      toast('Você só consegue ver. Peça acesso de Contribuidor para quem criou a página.');
-    } else if (c === 'quota_exceeded') toast('Acabou o espaço de dados da página.');
-    else toast('Não deu para salvar. Tenta de novo.');
+    console.error(e);
+    toast('Não deu para salvar. Confere a internet e tenta de novo.');
   }
   function write(fn) { chain = chain.then(fn).catch(onWriteErr); return chain; }
 
@@ -326,8 +485,8 @@ input{
   // ---- render
   function renderStatus() {
     var live = $('#live'), t = $('#statusTxt');
-    live.classList.toggle('on', S.live && !S.failed);
-    t.textContent = S.nodb ? 'Sem dados compartilhados'
+    live.classList.toggle('on', S.live && !S.failed && !S.local);
+    t.textContent = S.local ? 'Só neste aparelho'
       : S.failed ? 'Sem acesso aos dados'
       : S.live ? 'Ao vivo'
       : S.slow ? 'Os dados estão demorando'
@@ -460,13 +619,13 @@ input{
       return;
     }
     var q = e.address || e.place;
-    box.append(
+    box.append(h('div', null,
       h('p', { class: 'place-name', text: e.place || e.address }),
       e.place && e.address ? h('p', { class: 'place-addr', text: e.address }) : null,
       e.note ? h('p', { class: 'place-note', text: e.note }) : null,
       h('div', { class: 'actions' },
         q ? h('a', { class: 'btn', href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q), target: '_blank', rel: 'noopener' }, 'Abrir no mapa') : null,
-        wbtn('Editar', startEditPlace)));
+        wbtn('Editar', startEditPlace))));
   }
   function startEditPlace() {
     editingPlace = true;
@@ -560,8 +719,7 @@ input{
   function notice(msg) { var n = $('#notice'); n.hidden = !msg; n.textContent = msg || ''; }
   function applyWrite() {
     document.querySelectorAll('[data-w]').forEach(function (el) { el.disabled = !S.canWrite; });
-    if (S.nodb) notice('Os dados compartilhados não estão disponíveis nesta visualização, então a página só mostra o layout.');
-    else notice(S.canWrite ? '' : 'Você está só olhando. Para votar e marcar presença, peça acesso de Contribuidor para quem criou a página.');
+    notice(S.local ? 'Modo local: ainda não tem banco de dados online, então o que você marcar só aparece neste aparelho. Para a turma ver junto, siga o SETUP.md.' : '');
     renderAll();
   }
 
@@ -594,7 +752,7 @@ input{
   function start() {
     var db = S.db;
     var onErr = function () { S.failed = true; schedule(); };
-    var mark = function (s) { if (!s.metadata.fromCache && !S.live) { S.live = true; clearTimeout(S.timer); } };
+    var mark = function (s) { S.failed = false; if (!s.metadata.fromCache && !S.live) { S.live = true; clearTimeout(S.timer); } };
     S.timer = setTimeout(function () { if (!S.live) { S.slow = true; schedule(); } }, 10000);
     db.doc('event/main').onSnapshot(function (s) { S.event = s.exists ? cleanEvent(s.data()) : null; mark(s); schedule(); }, onErr);
     db.collection('days').onSnapshot(function (s) { S.days = s.docs.map(function (d) { return cleanDay(d.id, d.data()); }).filter(Boolean); mark(s); schedule(); }, onErr);
@@ -603,24 +761,13 @@ input{
   }
 
   renderAll();
-  (async function () {
-    var c = window.claude;
-    var db = null, user = null;
-    try { db = c && c.use ? await c.use('db') : null; } catch (e) {}
-    try { user = c && c.use ? await c.use('user') : null; } catch (e) {}
-    if (!db) { S.nodb = true; S.canWrite = false; applyWrite(); return; }
-    S.db = db;
-    try {
-      if (user) {
-        S.uid = await user.id();
-        var can = await user.can('data.write');
-        if (can === false) S.canWrite = false;
-      }
-    } catch (e) {}
-    applyWrite();
-    start();
-  })();
+  S.uid = getUid();
+  S.db = createStore(FIREBASE_URL);
+  S.local = !S.db.remote;
+  applyWrite();
+  start();
 })();
 </script>
+</body>
+</html>
 
-</body></html>
